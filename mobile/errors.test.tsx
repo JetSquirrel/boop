@@ -63,3 +63,16 @@ test('a kept copy of /me with no assistant in it: /me is still asked for, and th
   expect(asked(app, '/me')).toBeGreaterThan(0)
   await app.waitFor('id:composer')
 })
+
+test('first connect, a 503 on POST /sessions/main: asked again, and the thread opens', async () => {
+  const app = await open('./App.tsx', {
+    clock: {}, storage: paired,
+    network: network({
+      [`GET ${ORIGIN}/me`]: { body: { ...meBody, mainSessionId: null } },
+      [`POST ${ORIGIN}/sessions/main`]: once({ status: 503, body: { error: 'not connected to the assistant' } }, { body: { sessionId: 'main' } }),
+    }),
+  })
+  await app.wait(5000)
+  expect(asked(app, '/sessions/main')).toBe(2)
+  expect(asked(app, '/ws-ticket')).toBeGreaterThan(0)
+})

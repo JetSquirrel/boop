@@ -56,3 +56,10 @@ test('a 500 on GET /threads at launch: the events socket still opens', async () 
   await app.wait(3000)
   expect(asked(app, '/ws-ticket')).toBeGreaterThan(0)
 })
+
+test('a kept copy of /me with no assistant in it: /me is still asked for, and the chat opens', async () => {
+  const app = await open('./App.tsx', { clock: {}, storage: { ...paired, me: JSON.stringify({ ...meBody, assistant: null }) }, network: network() })
+  await app.wait(3000)
+  expect(asked(app, '/me')).toBeGreaterThan(0)
+  await app.waitFor('id:composer')
+})

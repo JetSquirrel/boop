@@ -150,7 +150,8 @@ export async function connect(s: Session, via?: { hostedBy: string | null }) {
   // bot before session: resources keyed on session() fetch synchronously when it changes. [main]
   bot = new Bot(s); stopped = false; session.set(s); await saveSession(s)
   // the last known assistant draws the app at once (no naming screen, no blank) while /me answers
-  if (!via) { try { const c = await Storage.getItem('me'); if (c && !me()) me.set(JSON.parse(c) as Me) } catch {} }
+  // (only a copy that names an assistant: one without would throw below and in the app, and /me would never be asked)
+  if (!via) { try { const c = await Storage.getItem('me'); const m = c ? JSON.parse(c) as Me : null; if (typeof m?.assistant?.name === 'string' && !me()) me.set(m) } catch {} }
   // and the last known thread, while the bot is asked for it
   const known = me()?.mainSessionId; if (!via && known && me()?.assistant.name) await follow(known)
   // opened without a network: the request fails, and nothing else would ask again (QA 2026-10-28 #15, 85 s after the
